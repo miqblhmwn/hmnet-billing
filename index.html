@@ -253,7 +253,7 @@
         <!-- Periode Badge -->
         <div class="hidden sm:flex items-center gap-1.5 bg-slate-50 border border-slate-200 text-xs px-3 py-1.5 rounded-xl font-medium text-slate-700 shadow-xs">
           <i class="fa-regular fa-calendar-check text-emerald-600"></i>
-          <span>Periode: <strong class="text-slate-900 font-bold" id="topbar-period">November 2026</strong></span>
+          <span>Periode: <strong class="text-slate-900 font-bold" id="topbar-period">Desember 2026</strong></span>
         </div>
 
         <!-- Quick Add Button -->
@@ -779,7 +779,7 @@
               <h3 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight">Rating Pelanggan Selalu Bayar Duluan</h3>
               <span class="bg-amber-100 text-amber-800 font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-amber-200 uppercase tracking-wide">Leaderboard</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">Peringkat pelanggan teladan tercepat melunasi iuran WiFi sebelum jatuh tempo &bull; Periode November 2026</p>
+            <p class="text-xs text-slate-500 mt-0.5">Peringkat pelanggan teladan tercepat melunasi iuran WiFi sebelum jatuh tempo &bull; Periode <span id="early-payers-period-label" class="font-bold text-slate-700">Desember 2026</span></p>
           </div>
         </div>
 
@@ -974,7 +974,7 @@
                 <span>Matriks Lintas Bulan & Rincian Tagihan Presisi</span>
               </div>
               <h2 class="text-xl sm:text-2xl font-black tracking-tight">Tagihan & Grid Bulanan HM Net</h2>
-              <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">Pantau status bayar, deteksi tunggakan per bulan, dan rincian teknis 49 pelanggan</p>
+              <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">Pantau status bayar, deteksi tunggakan per bulan, dan rincian teknis <span id="monthly-banner-cust-count">50</span> pelanggan</p>
             </div>
           </div>
 
@@ -985,12 +985,7 @@
                 <i class="fa-regular fa-calendar"></i> Periode:
               </span>
               <select id="monthly-select-period" onchange="onMonthlyPeriodChange(this.value)" class="bg-white text-slate-800 font-extrabold text-xs px-3 py-1.5 rounded-xl border-none outline-none cursor-pointer shadow-sm">
-                <option value="November 2026" selected>November 2026 (Bulan Ini)</option>
-                <option value="Oktober 2026">Oktober 2026</option>
-                <option value="September 2026">September 2026</option>
-                <option value="Agustus 2026">Agustus 2026</option>
-                <option value="Juli 2026">Juli 2026</option>
-                <option value="Desember 2026">Desember 2026 (Mendatang)</option>
+                <!-- Diisi otomatis secara dinamis sesuai bulan berjalan -->
               </select>
             </div>
           </div>
@@ -1002,8 +997,8 @@
             <div class="text-[11px] font-bold text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
               <i class="fa-solid fa-users text-xs"></i> Total Pelanggan
             </div>
-            <div class="text-xl sm:text-2xl font-black mt-1 text-white" id="monthly-kpi-total-cust">49 Pelanggan</div>
-            <div class="text-[10px] text-emerald-100/80 mt-0.5">48 Berbayar &bull; 1 Gratis</div>
+            <div class="text-xl sm:text-2xl font-black mt-1 text-white" id="monthly-kpi-total-cust">50 Pelanggan</div>
+            <div class="text-[10px] text-emerald-100/80 mt-0.5" id="monthly-kpi-cust-breakdown">49 Berbayar &bull; 1 Gratis</div>
           </div>
 
           <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
@@ -1129,7 +1124,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <h3 class="font-extrabold text-base text-slate-900">Grid Matriks Tagihan Bulanan (Lintas Bulan)</h3>
-                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">6 Periode</span>
+                <span id="monthly-grid-period-count" class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full">7 Periode</span>
               </div>
               <p class="text-xs text-slate-500 mt-0.5">Lihat dengan cepat pelanggan yang menunggak di bulan tertentu &bull; Klik sel status untuk bayar langsung</p>
             </div>
@@ -1148,7 +1143,7 @@
         <div class="px-5 py-2.5 bg-slate-50/90 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-500">
           <span class="flex items-center gap-1.5">
             <i class="fa-solid fa-circle-info text-emerald-600"></i>
-            <span>Kolom <b>NOV (AKTIF)</b> adalah periode berjalan. Klik tombol di dalam sel untuk mencatat bayar / buka struk.</span>
+            <span id="monthly-grid-active-guide">Kolom <b>DES (AKTIF)</b> adalah periode berjalan. Klik tombol di dalam sel untuk mencatat bayar / buka struk.</span>
           </span>
           <span class="flex items-center gap-1 text-slate-400 font-medium">
             <i class="fa-solid fa-arrows-left-right text-[10px]"></i>
@@ -1159,25 +1154,8 @@
         <!-- Table Grid Scroll Container -->
         <div class="overflow-x-auto relative">
           <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-100/90 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider border-b border-slate-200">
-                <th class="py-3 px-2 text-center w-10 sticky left-0 bg-slate-100 z-10 shadow-r">NO</th>
-                <th class="py-3 px-3 min-w-[160px] sticky left-10 bg-slate-100 z-10 shadow-r">PELANGGAN & KONTAK</th>
-                <th class="py-3 px-2 text-right min-w-[85px]">TARIF</th>
-                <th class="py-3 px-1 text-center min-w-[68px]">JUL 2026</th>
-                <th class="py-3 px-1 text-center min-w-[68px]">AGS 2026</th>
-                <th class="py-3 px-1 text-center min-w-[68px]">SEP 2026</th>
-                <th class="py-3 px-1 text-center min-w-[68px]">OKT 2026</th>
-                <th class="py-3 px-1.5 text-center min-w-[90px] bg-emerald-100/70 text-emerald-900 border-x-2 border-emerald-500/40">
-                  <div class="flex items-center justify-center gap-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>
-                    <span>NOV (AKTIF)</span>
-                  </div>
-                </th>
-                <th class="py-3 px-1 text-center min-w-[68px] text-slate-400">DES 2026</th>
-                <th class="py-3 px-2.5 text-center min-w-[125px] whitespace-nowrap">STATUS TUNGGAKAN</th>
-                <th class="py-3 px-3 pr-4 text-center min-w-[130px] whitespace-nowrap">AKSI CEPAT</th>
-              </tr>
+            <thead id="monthly-grid-thead">
+              <!-- Rendered dynamically via JS -->
             </thead>
             <tbody id="monthly-grid-tbody" class="divide-y divide-slate-100 font-sans">
               <!-- Rendered via JS -->
@@ -1203,7 +1181,7 @@
             </div>
             <div>
               <h3 class="font-black text-base text-slate-900 tracking-tight">Daftar Tagihan Pelanggan HM Net Gribig</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Menampilkan <span id="monthly-detail-count" class="font-bold text-slate-800">49</span> pelanggan &bull; Periode <span id="monthly-detail-period-label" class="font-bold text-emerald-700">November 2026</span></p>
+              <p class="text-xs text-slate-500 mt-0.5">Menampilkan <span id="monthly-detail-count" class="font-bold text-slate-800">50</span> pelanggan &bull; Periode <span id="monthly-detail-period-label" class="font-bold text-emerald-700">Desember 2026</span></p>
             </div>
           </div>
 
@@ -1783,7 +1761,7 @@
             <div>
               <h3 class="font-black text-sm uppercase tracking-wider flex items-center gap-2">
                 <i class="fa-solid fa-utensils text-emerald-200"></i>
-                <span>Tabel Keuangan Uang Makan Bulanan (Siklus 26 Oktober s/d 25 November)</span>
+                <span id="food-header-cycle-title">Tabel Keuangan Uang Makan Bulanan (Siklus Tgl 26 s/d 25)</span>
               </h3>
               <p class="text-[11px] text-emerald-100 mt-0.5">Ubah atau klik preset nominal di bawah. Total langsung otomatis tersimpan dan sinkron ke keuangan pribadi.</p>
             </div>
@@ -3080,7 +3058,7 @@
 
       <div class="p-5 space-y-4">
         <input type="hidden" id="pay-customer-id">
-        <input type="hidden" id="pay-period" value="November 2026">
+        <input type="hidden" id="pay-period" value="">
         <input type="hidden" id="pay-chosen-status" value="LUNAS">
 
         <!-- Info Ringkas Pelanggan -->
@@ -4128,19 +4106,37 @@
       saveRedamanThresholds();
     }
 
-    // RENDER CHART PERFORMA KEUANGAN 6 BULAN (PERSIS SCREENSHOT USER)
+    // RENDER CHART PERFORMA KEUANGAN 6 BULAN (OTOMATIS DINAMIS)
     let finChartInstance = null;
     function renderFinancialComparisonChart() {
       const ctx = document.getElementById('financialComparisonChart');
       if (!ctx || typeof Chart === 'undefined') return;
-      const fin = store.getFinancials("November 2026");
+      const activePeriod = store.getCurrentPeriod();
+      const parsedActive = store.parsePeriod(activePeriod);
+      const MONTH_NAMES = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
-      const labels = ['Jun 2026', 'Jul 2026', 'Agu 2026', 'Sep 2026', 'Okt 2026', 'Nov 2026'];
-      // Pemasukan & Beban Bandwidth: Nov 2026 reflects real data
-      const incomeData = [0, 0, 0, 0, 0, fin.totalPaid];
-      const expenseData = [0, 0, 0, 0, 0, fin.totalExpense];
+      const labels = [];
+      const incomeData = [];
+      const expenseData = [];
+      const activeIdx = parsedActive.year * 12 + parsedActive.monthIndex;
+
+      for (let i = 5; i >= 0; i--) {
+        const idx = activeIdx - i;
+        const y = Math.floor(idx / 12);
+        const m = idx % 12;
+        const periodLabel = `${MONTH_NAMES[m]} ${y}`;
+        labels.push(`${SHORT_MONTHS[m]} ${y}`);
+        const pFin = store.getFinancials(periodLabel);
+        incomeData.push(pFin ? pFin.totalPaid : 0);
+        expenseData.push(pFin ? pFin.totalExpense : 0);
+      }
 
       if (finChartInstance) {
+        finChartInstance.data.labels = labels;
         finChartInstance.data.datasets[0].data = incomeData;
         finChartInstance.data.datasets[1].data = expenseData;
         finChartInstance.update();
@@ -4243,9 +4239,14 @@
       const countEl = document.getElementById('early-paid-count');
       if (!podiumEl || !tableBody) return;
 
+      const activePeriod = store.getCurrentPeriod();
+      const parsedActive = store.parsePeriod(activePeriod);
+      const periodLabelEl = document.getElementById('early-payers-period-label');
+      if (periodLabelEl) periodLabelEl.innerText = activePeriod;
+
       const list = [];
       store.customers.forEach(c => {
-        const p = store.getPayment(c.id, "November 2026");
+        const p = store.getPayment(c.id, activePeriod);
         if (p && p.status === "LUNAS" && p.payDate) {
           list.push({ customer: c, payment: p, payDate: p.payDate });
         }
@@ -4256,11 +4257,17 @@
 
       if (countEl) countEl.innerText = list.length;
 
-      // Helper kecepatan bayar
+      const ymStr = `${parsedActive.year}-${String(parsedActive.monthIndex + 1).padStart(2, '0')}`;
+      const day01Str = `${ymStr}-01`;
+      const day03Str = `${ymStr}-03`;
+      const day10Str = `${ymStr}-10`;
+
+      // Helper kecepatan bayar (dinamis per bulan berjalan)
       function getSpeedInfo(dateStr) {
-        if (dateStr.startsWith('2026-10-')) {
-          const d = parseInt(dateStr.split('-')[2]);
-          const daysEarly = 31 - d + 1;
+        if (dateStr < day01Str) {
+          const payDt = new Date(dateStr);
+          const monthStart = new Date(parsedActive.year, parsedActive.monthIndex, 1);
+          const daysEarly = Math.max(1, Math.round((monthStart - payDt) / (1000 * 60 * 60 * 24)));
           return {
             badge: `${daysEarly} Hari Lebih Awal (Pra-Bayar)`,
             badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
@@ -4269,7 +4276,7 @@
             medal: '🥇 Tercepat',
             bgCard: 'from-amber-400/20 via-amber-300/10 to-white border-amber-300 ring-2 ring-amber-400/30'
           };
-        } else if (dateStr <= '2026-11-03') {
+        } else if (dateStr <= day03Str) {
           return {
             badge: 'Tepat Hari ke-1 s.d 3',
             badgeColor: 'bg-teal-100 text-teal-800 border-teal-300',
@@ -4278,7 +4285,7 @@
             medal: '🥈 Sangat Cepat',
             bgCard: 'from-slate-200/60 via-slate-100/30 to-white border-slate-300 ring-2 ring-slate-300/30'
           };
-        } else if (dateStr <= '2026-11-10') {
+        } else if (dateStr <= day10Str) {
           return {
             badge: 'Sebelum Jatuh Tempo (Tgl 10)',
             badgeColor: 'bg-blue-50 text-blue-800 border-blue-200',
@@ -4419,13 +4426,14 @@
     function sendApresiasiWA(custId) {
       const c = store.getCustomer(custId);
       if (!c) return;
-      const p = store.getPayment(custId, "November 2026");
+      const activePeriod = store.getCurrentPeriod();
+      const p = store.getPayment(custId, activePeriod);
       let phone = c.phone.replace(/^0/, '');
       if (!phone.startsWith('62')) phone = '62' + phone;
 
       const dateStr = p && p.payDate ? p.payDate : 'Awal Bulan';
       const msg = encodeURIComponent(
-        `Halo Kak *${c.name}*! 👋\n\nKami dari manajemen *HM NET GRIBIG* (Akses Internet Rumahan) ingin mengucapkan terima kasih yang sebesar-besarnya! 🌟\n\nKakak dinobatkan sebagai *Pelanggan Teladan Terdisiplin* karena selalu melunasi iuran WiFi paling awal & tepat waktu periode *November 2026* (Tanggal Bayar: *${dateStr}*).\n\nKedisiplinan Kakak sangat berharga bagi kelancaran operasional jaringan internet bersama. Semoga berkah dan koneksi WiFi HM Net di rumah senantiasa lancar! 🙏✨`
+        `Halo Kak *${c.name}*! 👋\n\nKami dari manajemen *HM NET GRIBIG* (Akses Internet Rumahan) ingin mengucapkan terima kasih yang sebesar-besarnya! 🌟\n\nKakak dinobatkan sebagai *Pelanggan Teladan Terdisiplin* karena selalu melunasi iuran WiFi paling awal & tepat waktu periode *${activePeriod}* (Tanggal Bayar: *${dateStr}*).\n\nKedisiplinan Kakak sangat berharga bagi kelancaran operasional jaringan internet bersama. Semoga berkah dan koneksi WiFi HM Net di rumah senantiasa lancar! 🙏✨`
       );
 
       window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${msg}`, '_blank');
@@ -4434,7 +4442,11 @@
 
     // UPDATE KPIS & HERO METRICS
     function updateKPIs() {
-      const fin = store.getFinancials("November 2026");
+      const activePeriod = store.getCurrentPeriod();
+      const topbarPeriodEl = document.getElementById('topbar-period');
+      if (topbarPeriodEl) topbarPeriodEl.innerText = activePeriod;
+
+      const fin = store.getFinancials(activePeriod);
       
       document.getElementById('stat-total-paid').innerText = formatRupiah(fin.totalPaid);
       document.getElementById('stat-paid-count').innerHTML = `<i class="fa-solid fa-check"></i> ${fin.paidCount} Lunas`;
@@ -4554,13 +4566,14 @@
         }
       }
 
+      const activePeriod = store.getCurrentPeriod();
       let list = store.customers.map(c => {
-        const payment = store.getPayment(c.id, "November 2026") || {
-          status: "BELUM",
+        const payment = store.getPayment(c.id, activePeriod) || {
+          status: Number(c.price) === 0 ? "LUNAS" : "BELUM",
           tariff: c.price,
           paid: 0,
           payDate: "",
-          method: ""
+          method: Number(c.price) === 0 ? "Gratis / Free" : ""
         };
         return { ...c, payment };
       });
@@ -4735,12 +4748,17 @@
     // ==========================================
     // STRUK PEMBAYARAN & KWITANSI (FITUR KEDUA)
     // ==========================================
-    function openReceiptModal(customerId) {
+    let currentReceiptPeriod = null;
+
+    function openReceiptModal(customerId, period = null) {
       const c = store.getCustomer(customerId);
       if (!c) return;
       currentActiveCustomerId = customerId;
-      const p = store.getPayment(customerId, "November 2026") || {
+      const targetPeriod = period || (typeof currentMonthlyPeriod !== 'undefined' && currentMonthlyPeriod) || store.getCurrentPeriod();
+      currentReceiptPeriod = targetPeriod;
+      const p = store.getPayment(customerId, targetPeriod) || {
         status: "BELUM",
+        period: targetPeriod,
         tariff: c.price,
         paid: 0,
         payDate: new Date().toISOString().split('T')[0],
@@ -4778,10 +4796,12 @@
         document.getElementById('tpl-address-box').classList.add('hidden');
       }
 
-      const invNo = `INV-HMN-202611-${String(c.id).padStart(3, '0')}`;
+      const parsedReceiptPeriod = store.parsePeriod(targetPeriod);
+      const invYm = `${parsedReceiptPeriod.year}${String(parsedReceiptPeriod.monthIndex + 1).padStart(2, '0')}`;
+      const invNo = `INV-HMN-${invYm}-${String(c.id).padStart(3, '0')}`;
       document.getElementById('receipt-inv-no').innerText = invNo;
       document.getElementById('receipt-date').innerText = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      document.getElementById('receipt-period').innerText = p.period || 'November 2026';
+      document.getElementById('receipt-period').innerText = p.period || targetPeriod;
 
       document.getElementById('receipt-cust-name').innerText = c.name;
       document.getElementById('receipt-cust-address').innerText = c.address;
@@ -4926,7 +4946,8 @@
         const canvas = await generateReceiptCanvas();
         const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
         const link = document.createElement('a');
-        link.download = `Nota_HMNet_${c.name.replace(/\s+/g, '_')}_Nov2026.jpg`;
+        const periodSlug = (currentReceiptPeriod || store.getCurrentPeriod()).replace(/\s+/g, '');
+        link.download = `Nota_HMNet_${c.name.replace(/\s+/g, '_')}_${periodSlug}.jpg`;
         link.href = dataUrl;
         document.body.appendChild(link);
         link.click();
@@ -4960,7 +4981,8 @@
         });
 
         doc.addImage(imgData, 'JPEG', 0, 2, pdfWidth, pdfHeight);
-        doc.save(`Nota_HMNet_${c.name.replace(/\s+/g, '_')}_Nov2026.pdf`);
+        const periodSlugPdf = (currentReceiptPeriod || store.getCurrentPeriod()).replace(/\s+/g, '');
+        doc.save(`Nota_HMNet_${c.name.replace(/\s+/g, '_')}_${periodSlugPdf}.pdf`);
         showToast('Dokumen nota PDF berhasil diunduh!');
       } catch (err) {
         console.error(err);
@@ -4996,7 +5018,8 @@
     async function directOpenWhatsAppChat() {
       if (!currentActiveCustomerId) return;
       const c = store.getCustomer(currentActiveCustomerId);
-      const p = store.getPayment(currentActiveCustomerId, "November 2026") || { paid: c.price, method: 'Cash / Tunai', payDate: '2026-11-14' };
+      const activeRecPeriod = currentReceiptPeriod || store.getCurrentPeriod();
+      const p = store.getPayment(currentActiveCustomerId, activeRecPeriod) || { paid: c.price, method: 'Cash / Tunai', payDate: new Date().toISOString().split('T')[0] };
 
       let phone = c.phone.replace(/^0/, '');
       if (!phone.startsWith('62')) phone = '62' + phone;
@@ -5009,7 +5032,7 @@
 
       // 3. Buka WhatsApp Chat
       const caption = encodeURIComponent(
-        `Halo Kak *${c.name}*, terima kasih atas pembayarannya! 🙏\n\nBerikut nota kwitansi resmi WiFi *HM NET GRIBIG* (Akses Internet Rumahan) periode *November 2026*:\n• Total Dibayar: *Rp ${(p.paid || c.price).toLocaleString('id-ID')}*\n• Metode: *${p.method || 'Cash / Tunai'}*\n• Status: *LUNAS / PAID* ✅\n\n*(Lampiran gambar nota kwitansi)*`
+        `Halo Kak *${c.name}*, terima kasih atas pembayarannya! 🙏\n\nBerikut nota kwitansi resmi WiFi *HM NET GRIBIG* (Akses Internet Rumahan) periode *${activeRecPeriod}*:\n• Total Dibayar: *Rp ${(p.paid || c.price).toLocaleString('id-ID')}*\n• Metode: *${p.method || 'Cash / Tunai'}*\n• Status: *LUNAS / PAID* ✅\n\n*(Lampiran gambar nota kwitansi)*`
       );
 
       const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${caption}`;
@@ -5047,12 +5070,13 @@
       try {
         const canvas = await generateReceiptCanvas();
         const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.95));
-        const file = new File([blob], `Nota_HMNet_${c.name.replace(/\s+/g, '_')}_Nov2026.jpg`, { type: 'image/jpeg' });
+        const activeSharePeriod = currentReceiptPeriod || store.getCurrentPeriod();
+        const file = new File([blob], `Nota_HMNet_${c.name.replace(/\s+/g, '_')}_${activeSharePeriod.replace(/\s+/g, '')}.jpg`, { type: 'image/jpeg' });
         
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             title: `Nota HM Net - ${c.name}`,
-            text: `Berikut nota resmi pembayaran WiFi HM Net periode November 2026 untuk Kak ${c.name}.`,
+            text: `Berikut nota resmi pembayaran WiFi HM Net periode ${activeSharePeriod} untuk Kak ${c.name}.`,
             files: [file]
           });
           showToast('Nota berhasil dibagikan!', 'success');
@@ -5074,7 +5098,7 @@
       if (!c) return;
       currentActiveCustomerId = customerId;
 
-      const targetPeriod = (typeof currentMonthlyPeriod !== 'undefined') ? currentMonthlyPeriod : "November 2026";
+      const targetPeriod = (typeof currentMonthlyPeriod !== 'undefined' && currentMonthlyPeriod) ? currentMonthlyPeriod : store.getCurrentPeriod();
       const p = store.getPayment(customerId, targetPeriod);
       const isPaid = Number(c.price) === 0 || (p && p.status === 'LUNAS');
       const isCicil = p && p.status === 'CICIL';
@@ -5157,7 +5181,7 @@
       const c = store.getCustomer(currentActiveCustomerId);
       if (!c) return;
 
-      const targetPeriod = (typeof currentMonthlyPeriod !== 'undefined') ? currentMonthlyPeriod : "November 2026";
+      const targetPeriod = (typeof currentMonthlyPeriod !== 'undefined' && currentMonthlyPeriod) ? currentMonthlyPeriod : store.getCurrentPeriod();
       const p = store.getPayment(c.id, targetPeriod) || {};
       const paidNominal = (p && p.paid !== undefined) ? p.paid : c.price;
       const remainingNominal = Math.max(0, (c.price || 0) - paidNominal);
@@ -5333,11 +5357,11 @@
     // ==========================================
     let currentPayCustomerTariff = 0;
 
-    function openPayModal(customerId, period = "November 2026") {
+    function openPayModal(customerId, period = null) {
       const c = store.getCustomer(customerId);
       if (!c) return;
       currentActiveCustomerId = customerId;
-      const targetPeriod = period || (typeof currentMonthlyPeriod !== 'undefined' ? currentMonthlyPeriod : "November 2026");
+      const targetPeriod = period || ((typeof currentMonthlyPeriod !== 'undefined' && currentMonthlyPeriod) ? currentMonthlyPeriod : store.getCurrentPeriod());
       const p = store.getPayment(customerId, targetPeriod);
       currentPayCustomerTariff = Number(c.price || 0);
 
@@ -5468,7 +5492,7 @@
     function handleSavePayment() {
       const customerId = document.getElementById('pay-customer-id').value;
       const payPeriodInput = document.getElementById('pay-period');
-      const period = payPeriodInput ? payPeriodInput.value : "November 2026";
+      const period = (payPeriodInput && payPeriodInput.value) ? payPeriodInput.value : store.getCurrentPeriod();
       const chosenStatus = document.getElementById('pay-chosen-status').value || "LUNAS";
       const nominal = Number(document.getElementById('pay-nominal').value) || 0;
       const payDate = document.getElementById('pay-date').value;
@@ -5508,7 +5532,7 @@
       if (!confirm('Apakah kamu yakin ingin membatalkan status lunas pelanggan ini?')) return;
       const customerId = document.getElementById('pay-customer-id').value;
       const payPeriodInput = document.getElementById('pay-period');
-      const period = payPeriodInput ? payPeriodInput.value : "November 2026";
+      const period = (payPeriodInput && payPeriodInput.value) ? payPeriodInput.value : store.getCurrentPeriod();
       store.setPaymentStatus(customerId, "BELUM", {}, period);
       closeModal('modal-pay');
       renderTable();
@@ -5627,11 +5651,30 @@
     // ==========================================
     // SUITE FITUR: TAGIHAN & GRID BULANAN
     // ==========================================
-    let currentMonthlyPeriod = 'November 2026';
+    let currentMonthlyPeriod = (typeof store !== 'undefined' && typeof store.getCurrentPeriod === 'function') ? store.getCurrentPeriod() : 'Desember 2026';
     let monthlyFilterStatus = 'ALL'; // 'ALL', 'BELUM', 'CICIL', 'LUNAS', 'GRATIS'
     let monthlyViewMode = 'both'; // 'both', 'grid', 'detail'
     let monthlyFilterPon = 'ALL';
     let monthlySearchQuery = '';
+
+    function populateMonthlyPeriodSelect() {
+      const select = document.getElementById('monthly-select-period');
+      if (!select || typeof store.getAllPeriods !== 'function') return;
+
+      const realCurrent = store.getCurrentPeriod();
+      const realCurrentIdx = store.getPeriodIndex(realCurrent);
+      const periods = [...store.getAllPeriods()].reverse(); // Terbaru / mendatang di atas, bulan ini jadi selected
+
+      // Urutkan agar bulan ini tampil paling atas atau rapi descending
+      select.innerHTML = periods.map(per => {
+        const pIdx = store.getPeriodIndex(per);
+        let suffix = '';
+        if (per === realCurrent) suffix = ' (Bulan Ini)';
+        else if (pIdx > realCurrentIdx) suffix = ' (Mendatang)';
+        return `<option value="${per}" ${per === currentMonthlyPeriod ? 'selected' : ''}>${per}${suffix}</option>`;
+      }).join('');
+      select.value = currentMonthlyPeriod;
+    }
 
     function onMonthlyPeriodChange(newPeriod) {
       currentMonthlyPeriod = newPeriod;
@@ -5729,6 +5772,7 @@
       if (typeof store.ensureCustomerDataIntegrity === 'function') {
         store.ensureCustomerDataIntegrity();
       }
+      populateMonthlyPeriodSelect();
       renderMonthlyKPIs();
       renderMonthlyGridTable();
       renderMonthlyDetailTable();
@@ -5767,6 +5811,12 @@
 
       const totalCustEl = document.getElementById('monthly-kpi-total-cust');
       if (totalCustEl) totalCustEl.innerText = `${totalCust} Pelanggan`;
+
+      const bannerCustEl = document.getElementById('monthly-banner-cust-count');
+      if (bannerCustEl) bannerCustEl.innerText = totalCust;
+
+      const breakdownEl = document.getElementById('monthly-kpi-cust-breakdown');
+      if (breakdownEl) breakdownEl.innerHTML = `${totalCust - freeCount} Berbayar &bull; ${freeCount} Gratis`;
 
       const targetEl = document.getElementById('monthly-kpi-target-amount');
       if (targetEl) targetEl.innerText = formatRupiah(totalTarget);
@@ -5815,11 +5865,58 @@
     }
 
     function renderMonthlyGridTable() {
+      const thead = document.getElementById('monthly-grid-thead');
       const tbody = document.getElementById('monthly-grid-tbody');
       const tfoot = document.getElementById('monthly-grid-tfoot');
       if (!tbody) return;
 
-      const periods = ["Juli 2026", "Agustus 2026", "September 2026", "Oktober 2026", "November 2026", "Desember 2026"];
+      const periods = typeof store.getAllPeriods === 'function'
+        ? store.getAllPeriods()
+        : ["Juli 2026", "Agustus 2026", "September 2026", "Oktober 2026", "November 2026", "Desember 2026"];
+      const realCurrentPeriod = store.getCurrentPeriod();
+      const realCurrentIdx = store.getPeriodIndex(realCurrentPeriod);
+
+      // Update dynamic grid period count badge & active column guide
+      const periodCountBadge = document.getElementById('monthly-grid-period-count');
+      if (periodCountBadge) periodCountBadge.innerText = `${periods.length} Periode`;
+
+      const activeShortLabel = store.formatPeriodShort(currentMonthlyPeriod).split(' ')[0];
+      const activeGuideEl = document.getElementById('monthly-grid-active-guide');
+      if (activeGuideEl) {
+        activeGuideEl.innerHTML = `Kolom <b>${activeShortLabel} (AKTIF)</b> adalah periode berjalan (${currentMonthlyPeriod}). Klik tombol di dalam sel untuk mencatat bayar / buka struk.`;
+      }
+
+      // Render dynamic thead
+      if (thead) {
+        const periodHeaders = periods.map(per => {
+          const isSelected = per === currentMonthlyPeriod;
+          const isFuture = store.getPeriodIndex(per) > realCurrentIdx;
+          const shortLbl = store.formatPeriodShort(per);
+          const monthOnlyShort = shortLbl.split(' ')[0];
+          if (isSelected) {
+            return `
+              <th class="py-3 px-1.5 text-center min-w-[92px] bg-emerald-100/70 text-emerald-900 border-x-2 border-emerald-500/40">
+                <div class="flex items-center justify-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>
+                  <span>${monthOnlyShort} (AKTIF)</span>
+                </div>
+              </th>
+            `;
+          }
+          return `<th class="py-3 px-1 text-center min-w-[68px] ${isFuture ? 'text-slate-400' : ''}">${shortLbl}</th>`;
+        }).join('');
+
+        thead.innerHTML = `
+          <tr class="bg-slate-100/90 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+            <th class="py-3 px-2 text-center w-10 sticky left-0 bg-slate-100 z-10 shadow-r">NO</th>
+            <th class="py-3 px-3 min-w-[160px] sticky left-10 bg-slate-100 z-10 shadow-r">PELANGGAN & KONTAK</th>
+            <th class="py-3 px-2 text-right min-w-[85px]">TARIF</th>
+            ${periodHeaders}
+            <th class="py-3 px-2.5 text-center min-w-[125px] whitespace-nowrap">STATUS TUNGGAKAN</th>
+            <th class="py-3 px-3 pr-4 text-center min-w-[130px] whitespace-nowrap">AKSI CEPAT</th>
+          </tr>
+        `;
+      }
       
       // Filter list
       let list = [...store.customers];
@@ -6124,7 +6221,7 @@
                 </button>
 
                 <!-- Struk -->
-                <button onclick="openReceiptModal(${c.id})" class="px-2.5 py-1.5 bg-white hover:bg-slate-900 text-slate-700 hover:text-white rounded-xl transition border border-slate-200 text-xs font-bold shadow-2xs flex items-center gap-1 active:scale-95" title="Buka Struk / Kwitansi Resmi">
+                <button onclick="openReceiptModal(${c.id}, '${currentMonthlyPeriod}')" class="px-2.5 py-1.5 bg-white hover:bg-slate-900 text-slate-700 hover:text-white rounded-xl transition border border-slate-200 text-xs font-bold shadow-2xs flex items-center gap-1 active:scale-95" title="Buka Struk / Kwitansi Resmi">
                   <i class="fa-solid fa-receipt text-xs"></i> Struk
                 </button>
 
@@ -6164,7 +6261,9 @@
     }
 
     function exportMonthlyGridCSV() {
-      const periods = ["Juli 2026", "Agustus 2026", "September 2026", "Oktober 2026", "November 2026", "Desember 2026"];
+      const periods = typeof store.getAllPeriods === 'function'
+        ? store.getAllPeriods()
+        : ["Juli 2026", "Agustus 2026", "September 2026", "Oktober 2026", "November 2026", "Desember 2026"];
       let csv = "No,Nama Pelanggan,No WA,Alamat,Tarif,Jalur PON," + periods.join(",") + ",Total Tunggakan,Nominal Tunggakan (Rp)\n";
       
       store.customers.forEach(c => {
@@ -6425,44 +6524,41 @@
       else if (redamanVal <= -25) redamanColor = 'text-amber-600';
       document.getElementById('hist-cust-redaman').innerHTML = `<span class="${redamanColor} font-mono font-bold">${c.redaman || '-17.5'} dBm</span>`;
 
-      // Payment History table
-      const pNov = store.getPayment(c.id, "November 2026");
+      // Payment History table (otomatis menampilkan seluruh periode riil s/d bulan berjalan)
       const tbody = document.getElementById('hist-table-body');
-      
+      const currentIdx = store.getPeriodIndex(store.getCurrentPeriod());
+      const histPeriods = store.getAllPeriods()
+        .filter(per => store.getPeriodIndex(per) <= currentIdx)
+        .reverse();
+
       let rowsHtml = '';
-      if (pNov) {
-        const isPaid = pNov.status === 'LUNAS';
+      histPeriods.forEach((per, idx) => {
+        const p = store.getPayment(c.id, per);
+        const isFree = Number(c.price) === 0;
+        const isPaid = isFree || (p && p.status === 'LUNAS');
+        const isCicil = !isFree && p && p.status === 'CICIL';
+        const badgeClass = isPaid
+          ? 'bg-emerald-100 text-emerald-800'
+          : (isCicil ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-800');
+        const badgeText = isFree ? 'GRATIS' : (isPaid ? 'LUNAS' : (isCicil ? 'DICICIL' : 'BELUM BAYAR'));
+        const paidNominal = isPaid ? (p && p.paid !== undefined ? p.paid : c.price) : (isCicil ? (p.paid || 0) : 0);
+
         rowsHtml += `
-          <tr>
-            <td class="py-2.5 px-3 font-bold text-slate-800">November 2026</td>
+          <tr class="${idx > 0 ? 'opacity-85' : ''}">
+            <td class="py-2.5 px-3 ${idx === 0 ? 'font-bold text-slate-800' : 'font-medium text-slate-700'}">${per}</td>
             <td class="py-2.5 px-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-                ${isPaid ? 'LUNAS' : 'BELUM BAYAR'}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
+                ${badgeText}
               </span>
             </td>
-            <td class="py-2.5 px-3 font-mono text-slate-600">${pNov.payDate || '-'}</td>
-            <td class="py-2.5 px-3 text-slate-600">${pNov.method || '-'}</td>
-            <td class="py-2.5 px-3 text-right font-bold ${isPaid ? 'text-emerald-700' : 'text-slate-400'}">
-              ${isPaid ? formatRupiah(pNov.paid || c.price) : 'Rp 0'}
+            <td class="py-2.5 px-3 font-mono text-slate-600">${(p && p.payDate) ? p.payDate : '-'}</td>
+            <td class="py-2.5 px-3 text-slate-600">${isFree ? 'Gratis / Free' : ((p && p.method) ? p.method : '-')}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${isPaid ? 'text-emerald-700' : (isCicil ? 'text-amber-700' : 'text-slate-400')}">
+              ${formatRupiah(paidNominal)}
             </td>
           </tr>
         `;
-      }
-
-      // Add dummy previous month for realism
-      rowsHtml += `
-        <tr class="opacity-75">
-          <td class="py-2.5 px-3 font-medium text-slate-700">Oktober 2026</td>
-          <td class="py-2.5 px-3">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-              LUNAS
-            </span>
-          </td>
-          <td class="py-2.5 px-3 font-mono text-slate-600">2026-10-10</td>
-          <td class="py-2.5 px-3 text-slate-600">Transfer Mandiri</td>
-          <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${formatRupiah(c.price)}</td>
-        </tr>
-      `;
+      });
 
       tbody.innerHTML = rowsHtml;
 
@@ -6680,8 +6776,9 @@
         exportToCSV();
         return;
       }
+      const activePeriod = store.getCurrentPeriod();
       const data = store.customers.map(c => {
-        const p = store.getPayment(c.id, "November 2026") || {};
+        const p = store.getPayment(c.id, activePeriod) || {};
         return {
           "ID": c.id,
           "Nama Pelanggan": c.name,
@@ -6693,7 +6790,7 @@
           "Tipe Modem": c.modem || '',
           "Serial Number (SN)": c.sn || '',
           "Redaman (dBm)": c.redaman || 0,
-          "Status Tagihan (Nov 2026)": p.status || 'BELUM',
+          [`Status Tagihan (${activePeriod})`]: p.status || 'BELUM',
           "Nominal Bayar": p.paid || 0,
           "Metode Bayar": p.method || '-',
           "Tanggal Bayar": p.payDate || '-'
@@ -7164,9 +7261,10 @@
     // EXPORT TO EXCEL / CSV
     // ==========================================
     function exportToCSV() {
-      let csv = "No,Nama Pelanggan,No WA,Alamat,Paket,Tarif Bulanan,Jalur PON,Modem,Serial Number,Redaman (dB),Status November 2026,Metode Bayar,Tanggal Bayar\n";
+      const activePeriod = store.getCurrentPeriod();
+      let csv = `No,Nama Pelanggan,No WA,Alamat,Paket,Tarif Bulanan,Jalur PON,Modem,Serial Number,Redaman (dB),Status ${activePeriod},Metode Bayar,Tanggal Bayar\n`;
       store.customers.forEach(c => {
-        const p = store.getPayment(c.id, "November 2026") || {};
+        const p = store.getPayment(c.id, activePeriod) || {};
         csv += `"${c.id}","${c.name}","0${c.phone}","${c.address}","${c.speed}","${c.price}","PON ${c.pon}","${c.modem}","${c.sn}","${c.redaman}","${p.status || 'BELUM'}","${p.method || ''}","${p.payDate || ''}"\n`;
       });
 
@@ -7174,7 +7272,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `HM_Net_Tagihan_November_2026.csv`;
+      a.download = `HM_Net_Tagihan_${activePeriod.replace(/\s+/g, '_')}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -7190,7 +7288,8 @@
       document.getElementById('setting-company-phone').value = store.company.phone || "085691693286";
       document.getElementById('setting-company-address').value = store.company.address || "";
 
-      const exp = store.expenses.find(e => e.period === "November 2026");
+      const activePeriod = store.getCurrentPeriod();
+      const exp = store.expenses.find(e => e.period === activePeriod) || store.expenses[store.expenses.length - 1];
       document.getElementById('setting-expense-amount').value = exp ? exp.amount : 2370000;
 
       const container = document.getElementById('settings-accounts-list');
@@ -7224,9 +7323,20 @@
       });
 
       const expAmount = Number(document.getElementById('setting-expense-amount').value);
-      const exp = store.expenses.find(e => e.period === "November 2026");
+      const activePeriod = store.getCurrentPeriod();
+      let exp = store.expenses.find(e => e.period === activePeriod);
       if (exp) {
         exp.amount = expAmount;
+      } else {
+        const nextExpId = store.expenses.length > 0 ? Math.max(...store.expenses.map(e => e.id || 0)) + 1 : 1;
+        store.expenses.push({
+          id: nextExpId,
+          category: "Bandwidth Utama",
+          description: "Biaya Bandwidth utama ISP Pokok (Dedicated)",
+          period: activePeriod,
+          amount: expAmount,
+          date: new Date().toISOString().split('T')[0]
+        });
       }
 
       store.save();
@@ -7788,7 +7898,7 @@
     // SUITE KEUANGAN PRIBADI & BISNIS (OWNER)
     // ==========================================
     let currentFinanceSubTab = 'realisation';
-    let currentFinancePeriod = 'November 2026';
+    let currentFinancePeriod = (typeof store !== 'undefined' && typeof store.getCurrentPeriod === 'function') ? store.getCurrentPeriod() : 'Desember 2026';
 
     function switchFinanceSubTab(subTab) {
       currentFinanceSubTab = subTab;
@@ -7839,16 +7949,22 @@
         <option value="${p}" ${p === currentFinancePeriod ? 'selected' : ''}>${p}</option>
       `).join('');
 
-      // Update cycle pill
+      // Update cycle pill & food calendar header
       const cycleText = document.getElementById('fin-cycle-text');
-      if (cycleText) {
+      const foodHeaderCycle = document.getElementById('food-header-cycle-title');
+      if (cycleText || foodHeaderCycle) {
         const parsed = store.parsePeriod(currentFinancePeriod);
         const MONTH_NAMES = [
           "Januari", "Februari", "Maret", "April", "Mei", "Juni",
           "Juli", "Agustus", "September", "Oktober", "November", "Desember"
         ];
         const prevMonth = MONTH_NAMES[(parsed.monthIndex + 11) % 12];
-        cycleText.innerText = `Siklus: 26 ${prevMonth.slice(0, 3)} - 25 ${parsed.monthName.slice(0, 3)} ${parsed.year}`;
+        if (cycleText) {
+          cycleText.innerText = `Siklus: 26 ${prevMonth.slice(0, 3)} - 25 ${parsed.monthName.slice(0, 3)} ${parsed.year}`;
+        }
+        if (foodHeaderCycle) {
+          foodHeaderCycle.innerText = `Tabel Keuangan Uang Makan Bulanan (Siklus 26 ${prevMonth} s/d 25 ${parsed.monthName} ${parsed.year})`;
+        }
       }
     }
 
@@ -8739,10 +8855,16 @@
 
     // Global view refresh helper (called when remote sync updates data)
     window.refreshAllViews = function() {
+      const topbarPeriodEl = document.getElementById('topbar-period');
+      if (topbarPeriodEl && typeof store.getCurrentPeriod === 'function') {
+        topbarPeriodEl.innerText = store.getCurrentPeriod();
+      }
       renderTable();
       if (typeof renderMonthlyViews === 'function') renderMonthlyViews();
       if (typeof renderCustomerManagementTable === 'function') renderCustomerManagementTable();
       if (typeof renderUserManagementTable === 'function') renderUserManagementTable();
+      if (typeof renderFinancialComparisonChart === 'function') renderFinancialComparisonChart();
+      if (typeof renderEarlyPayersLeaderboard === 'function') renderEarlyPayersLeaderboard();
       if (typeof renderFinanceViews === 'function') renderFinanceViews();
       if (typeof renderAuditLogs === 'function') renderAuditLogs();
       updateKPIs();

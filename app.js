@@ -701,35 +701,89 @@ class HMNetStore {
     return this.customers.find(c => c.id === Number(id));
   }
 
-  getAllPeriods() {
-    return ["Juli 2026", "Agustus 2026", "September 2026", "Oktober 2026", "November 2026", "Desember 2026"];
+  getCurrentPeriod() {
+    const MONTH_NAMES = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const now = new Date();
+    return `${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
   }
 
-  getPayment(customerId, period = "November 2026") {
-    let p = this.payments.find(item => item.customerId === Number(customerId) && item.period === period);
+  getPeriodIndex(periodStr) {
+    const p = this.parsePeriod(periodStr);
+    return p.year * 12 + p.monthIndex;
+  }
+
+  formatPeriodShort(periodStr) {
+    const p = this.parsePeriod(periodStr);
+    const SHORT_MONTHS = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGS", "SEP", "OKT", "NOV", "DES"];
+    return `${SHORT_MONTHS[p.monthIndex] || "DES"} ${p.year}`;
+  }
+
+  getAllPeriods() {
+    const MONTH_NAMES = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const now = new Date();
+    // Mulai dari Juli 2026 s/d 1 bulan setelah bulan berjalan (bulan mendatang)
+    const startIdx = 2026 * 12 + 6; // Juli 2026
+    const currentIdx = now.getFullYear() * 12 + now.getMonth();
+    const endIdx = Math.max(2026 * 12 + 11, currentIdx + 1);
+
+    const periodsSet = new Set();
+    for (let idx = startIdx; idx <= endIdx; idx++) {
+      const y = Math.floor(idx / 12);
+      const m = idx % 12;
+      periodsSet.add(`${MONTH_NAMES[m]} ${y}`);
+    }
+    // Pastikan periode yang sudah ada di data payments ikut masuk
+    (this.payments || []).forEach(p => {
+      if (p && p.period) periodsSet.add(p.period);
+    });
+
+    return Array.from(periodsSet).sort((a, b) => this.getPeriodIndex(a) - this.getPeriodIndex(b));
+  }
+
+  getPayment(customerId, period = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
+    let p = this.payments.find(item => item.customerId === Number(customerId) && item.period === targetPeriod);
     if (!p) {
       const c = this.getCustomer(customerId);
-      const tariff = c ? c.price : 100000;
-      if (period === "November 2026") {
+      const tariff = c ? Number(c.price || 0) : 100000;
+      if (targetPeriod === "November 2026") {
+        if (tariff === 0) {
+          return {
+            customerId: Number(customerId),
+            period: targetPeriod,
+            tariff: 0,
+            paid: 0,
+            status: "LUNAS",
+            payDate: "2026-11-01",
+            method: "Gratis / Free",
+            notes: "Bebas Biaya"
+          };
+        }
         return null;
-      } else if (period === "Oktober 2026") {
+      } else if (targetPeriod === "Oktober 2026") {
         // Pelanggan nunggak dari Oktober: ID 4 (Yahya), ID 12 (Angga), ID 38 (Andi Azka)
         const isUnpaid = [4, 12, 38].includes(Number(customerId)) && tariff > 0;
         return {
           customerId: Number(customerId),
-          period: period,
+          period: targetPeriod,
           tariff: tariff,
           paid: isUnpaid ? 0 : tariff,
-          status: isUnpaid ? "BELUM" : (tariff === 0 ? "LUNAS" : "LUNAS"),
+          status: isUnpaid ? "BELUM" : "LUNAS",
           payDate: isUnpaid ? "" : "2026-10-10",
           method: isUnpaid ? "" : "Transfer Mandiri",
           notes: isUnpaid ? "Tunggakan Oktober" : ""
         };
-      } else if (period === "September 2026") {
+      } else if (targetPeriod === "September 2026") {
         const isUnpaid = [12].includes(Number(customerId)) && tariff > 0;
         return {
           customerId: Number(customerId),
-          period: period,
+          period: targetPeriod,
           tariff: tariff,
           paid: isUnpaid ? 0 : tariff,
           status: isUnpaid ? "BELUM" : "LUNAS",
@@ -737,40 +791,44 @@ class HMNetStore {
           method: isUnpaid ? "" : "Cash / Tunai",
           notes: isUnpaid ? "Tunggakan September" : ""
         };
-      } else if (period === "Agustus 2026" || period === "Juli 2026") {
+      } else if (targetPeriod === "Agustus 2026" || targetPeriod === "Juli 2026") {
         return {
           customerId: Number(customerId),
-          period: period,
+          period: targetPeriod,
           tariff: tariff,
           paid: tariff,
           status: "LUNAS",
-          payDate: period === "Agustus 2026" ? "2026-08-07" : "2026-07-06",
+          payDate: targetPeriod === "Agustus 2026" ? "2026-08-07" : "2026-07-06",
           method: "Cash / Tunai",
           notes: ""
         };
-      } else if (period === "Desember 2026") {
+      } else {
+        // Periode Desember 2026 dan bulan-bulan selanjutnya (otomatis)
+        const isFree = tariff === 0;
+        const isFuture = this.getPeriodIndex(targetPeriod) > this.getPeriodIndex(this.getCurrentPeriod());
         return {
           customerId: Number(customerId),
-          period: period,
+          period: targetPeriod,
           tariff: tariff,
           paid: 0,
-          status: "BELUM",
+          status: isFree ? "LUNAS" : "BELUM",
           payDate: "",
-          method: "",
-          notes: "Periode Mendatang"
+          method: isFree ? "Gratis / Free" : "",
+          notes: isFree ? "Bebas Biaya" : (isFuture ? "Periode Mendatang" : "")
         };
       }
     }
     return p;
   }
 
-  setPaymentStatus(customerId, status, paymentDetails = {}, period = "November 2026") {
-    let p = this.payments.find(item => item.customerId === Number(customerId) && item.period === period);
+  setPaymentStatus(customerId, status, paymentDetails = {}, period = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
+    let p = this.payments.find(item => item.customerId === Number(customerId) && item.period === targetPeriod);
     const customer = this.getCustomer(customerId);
     if (!p) {
       p = {
         customerId: Number(customerId),
-        period: period,
+        period: targetPeriod,
         tariff: customer ? customer.price : 100000,
         paid: 0,
         status: "BELUM",
@@ -807,25 +865,26 @@ class HMNetStore {
     const cName = customer ? customer.name : `Pelanggan #${customerId}`;
     let actDetail = "";
     if (status === "LUNAS") {
-      actDetail = `Mencatat pembayaran LUNAS untuk ${cName} (${period}) - Rp ${Number(p.paid).toLocaleString('id-ID')} via ${p.method || 'Tunai'}`;
+      actDetail = `Mencatat pembayaran LUNAS untuk ${cName} (${targetPeriod}) - Rp ${Number(p.paid).toLocaleString('id-ID')} via ${p.method || 'Tunai'}`;
     } else if (status === "CICIL") {
       const sisa = Math.max(0, p.tariff - p.paid);
-      actDetail = `Mencatat pembayaran DICICIL untuk ${cName} (${period}) - Dibayar: Rp ${Number(p.paid).toLocaleString('id-ID')}, Sisa: Rp ${sisa.toLocaleString('id-ID')}`;
+      actDetail = `Mencatat pembayaran DICICIL untuk ${cName} (${targetPeriod}) - Dibayar: Rp ${Number(p.paid).toLocaleString('id-ID')}, Sisa: Rp ${sisa.toLocaleString('id-ID')}`;
     } else {
-      actDetail = `Mengubah status tagihan ${cName} (${period}) menjadi BELUM BAYAR (Nunggak Rp ${Number(p.tariff).toLocaleString('id-ID')})`;
+      actDetail = `Mengubah status tagihan ${cName} (${targetPeriod}) menjadi BELUM BAYAR (Nunggak Rp ${Number(p.tariff).toLocaleString('id-ID')})`;
     }
     this.addAuditLog({
       category: "BILLING",
       action: `STATUS_${status}`,
       details: actDetail,
-      metadata: { customerId: Number(customerId), customerName: cName, period, status, paid: p.paid, tariff: p.tariff }
+      metadata: { customerId: Number(customerId), customerName: cName, period: targetPeriod, status, paid: p.paid, tariff: p.tariff }
     });
 
     return p;
   }
 
   getCustomerArrears(customerId) {
-    const periods = ["Juli 2026", "Agustus 2026", "September 2026", "Oktober 2026", "November 2026"];
+    const currentIdx = this.getPeriodIndex(this.getCurrentPeriod());
+    const periods = this.getAllPeriods().filter(per => this.getPeriodIndex(per) <= currentIdx);
     const unpaidPeriods = [];
     let totalDebt = 0;
     periods.forEach(per => {
@@ -872,12 +931,12 @@ class HMNetStore {
     this.customers.push(newCust);
     this.payments.push({
       customerId: nextId,
-      period: "November 2026",
+      period: this.getCurrentPeriod(),
       tariff: newCust.price,
       paid: 0,
-      status: "BELUM",
+      status: newCust.price === 0 ? "LUNAS" : "BELUM",
       payDate: "",
-      method: "",
+      method: newCust.price === 0 ? "Gratis / Free" : "",
       notes: ""
     });
     this.save();
@@ -908,7 +967,8 @@ class HMNetStore {
         speed: cust.speed,
         price: Number(cust.price)
       };
-      const p = this.getPayment(id);
+      const curPeriod = this.getCurrentPeriod();
+      const p = this.payments.find(item => item.customerId === Number(id) && item.period === curPeriod);
       if (p && p.status === "BELUM") {
         p.tariff = Number(cust.price);
       }
@@ -938,7 +998,8 @@ class HMNetStore {
     });
   }
 
-  getFinancials(period = "November 2026") {
+  getFinancials(period = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
     let totalTarget = 0;
     let totalPaid = 0;
     let totalUnpaid = 0;
@@ -947,15 +1008,15 @@ class HMNetStore {
     let cicilCount = 0;
 
     this.customers.forEach(c => {
-      const p = this.getPayment(c.id, period);
-      const tariff = p ? p.tariff : c.price;
+      const p = this.getPayment(c.id, targetPeriod);
+      const tariff = Number(p ? p.tariff : c.price) || 0;
       totalTarget += tariff;
-      if (p && p.status === "LUNAS") {
-        totalPaid += p.paid;
+      if (tariff === 0 || (p && p.status === "LUNAS")) {
+        totalPaid += (p && p.paid !== undefined ? Number(p.paid) : tariff);
         paidCount++;
       } else if (p && p.status === "CICIL") {
-        totalPaid += (p.paid || 0);
-        totalUnpaid += Math.max(0, tariff - (p.paid || 0));
+        totalPaid += (Number(p.paid) || 0);
+        totalUnpaid += Math.max(0, tariff - (Number(p.paid) || 0));
         cicilCount++;
       } else {
         totalUnpaid += tariff;
@@ -963,9 +1024,14 @@ class HMNetStore {
       }
     });
 
-    const totalExpense = this.expenses
-      .filter(e => e.period === period)
-      .reduce((sum, e) => sum + e.amount, 0);
+    const periodExpenses = (this.expenses || []).filter(e => e.period === targetPeriod);
+    let totalExpense = 0;
+    if (periodExpenses.length > 0) {
+      totalExpense = periodExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    } else if (this.expenses && this.expenses.length > 0) {
+      // Gunakan beban bandwidth bulanan terakhir sebagai acuan bulan berjalan
+      totalExpense = Number(this.expenses[this.expenses.length - 1].amount) || 0;
+    }
 
     const netProfitNow = totalPaid - totalExpense;
     const projectedProfit = totalTarget - totalExpense;
@@ -1247,25 +1313,29 @@ class HMNetStore {
       "Januari", "Februari", "Maret", "April", "Mei", "Juni",
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
+    const now = new Date();
+    const fallbackMonthIdx = now.getMonth();
+    const fallbackYear = now.getFullYear();
     if (!periodStr || typeof periodStr !== "string") {
-      return { monthIndex: 10, year: 2026, monthName: "November" };
+      return { monthIndex: fallbackMonthIdx, year: fallbackYear, monthName: MONTH_NAMES[fallbackMonthIdx] };
     }
     const parts = periodStr.trim().split(/\s+/);
-    let mName = parts[0] || "November";
-    let yr = parseInt(parts[1], 10) || 2026;
+    let mName = parts[0] || MONTH_NAMES[fallbackMonthIdx];
+    let yr = parseInt(parts[1], 10) || fallbackYear;
     let idx = MONTH_NAMES.findIndex(m => m.toLowerCase() === mName.toLowerCase());
-    if (idx === -1) idx = 10;
+    if (idx === -1) idx = fallbackMonthIdx;
     return { monthIndex: idx, year: yr, monthName: MONTH_NAMES[idx] };
   }
 
-  generateDefaultFoodDates(period = "November 2026") {
+  generateDefaultFoodDates(period = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
     const MONTH_NAMES = [
       "Januari", "Februari", "Maret", "April", "Mei", "Juni",
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
     const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     
-    const { monthIndex, year } = this.parsePeriod(period);
+    const { monthIndex, year } = this.parsePeriod(targetPeriod);
     
     // Siklus dimulai tanggal 26 bulan sebelumnya s/d tanggal 25 bulan berjalan
     const start = new Date(year, monthIndex - 1, 26);
@@ -1314,7 +1384,7 @@ class HMNetStore {
   getMonthlyTemplate() {
     if (!this.personalFinance.monthlyTemplate) {
       this.personalFinance.monthlyTemplate = this.getDefaultMonthlyTemplate();
-      this.savePersonalFinance();
+      localStorage.setItem("HMNET_PERSONAL_FINANCE_V1", JSON.stringify(this.personalFinance));
     }
     return this.personalFinance.monthlyTemplate;
   }
@@ -1339,8 +1409,9 @@ class HMNetStore {
     return this.personalFinance.monthlyTemplate;
   }
 
-  getRealisationTemplate(period = "November 2026") {
-    const { monthName } = this.parsePeriod(period);
+  getRealisationTemplate(period = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
+    const { monthName } = this.parsePeriod(targetPeriod);
     const tmpl = this.getMonthlyTemplate();
     const cloneSection = (items) => (items || []).map((it, idx) => {
       let name = it.name;
@@ -1358,17 +1429,17 @@ class HMNetStore {
     });
 
     return {
-      period: period,
+      period: targetPeriod,
       personalIncome: cloneSection(tmpl.personalIncome),
       businessIncome: cloneSection(tmpl.businessIncome),
       personalExpense: cloneSection(tmpl.personalExpense),
       businessExpense: cloneSection(tmpl.businessExpense),
-      foodExpenses: this.generateDefaultFoodDates(period)
+      foodExpenses: this.generateDefaultFoodDates(targetPeriod)
     };
   }
 
   getFinancePeriods() {
-    const builtIn = ["Juli 2026", "Agustus 2026", "September 2026", "Oktober 2026", "November 2026", "Desember 2026"];
+    const builtIn = this.getAllPeriods();
     const existing = Object.keys(this.personalFinance.realisations || {});
     const combined = Array.from(new Set([...builtIn, ...existing]));
     
@@ -1380,25 +1451,27 @@ class HMNetStore {
     return combined;
   }
 
-  getRealisation(period = "November 2026") {
+  getRealisation(period = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
     if (!this.personalFinance.realisations) {
       this.personalFinance.realisations = {};
     }
-    if (!this.personalFinance.realisations[period]) {
-      this.personalFinance.realisations[period] = this.getRealisationTemplate(period);
-      this.savePersonalFinance();
+    if (!this.personalFinance.realisations[targetPeriod]) {
+      this.personalFinance.realisations[targetPeriod] = this.getRealisationTemplate(targetPeriod);
+      // Simpan ke localStorage saja saat inisialisasi baca agar tidak menimpa data cloud saat awal muat
+      localStorage.setItem("HMNET_PERSONAL_FINANCE_V1", JSON.stringify(this.personalFinance));
     }
 
-    const real = this.personalFinance.realisations[period];
+    const real = this.personalFinance.realisations[targetPeriod];
 
     // Ensure foodExpenses array is generated and non-empty
     if (!real.foodExpenses || real.foodExpenses.length === 0) {
-      real.foodExpenses = this.generateDefaultFoodDates(period);
-      this.savePersonalFinance();
+      real.foodExpenses = this.generateDefaultFoodDates(targetPeriod);
+      localStorage.setItem("HMNET_PERSONAL_FINANCE_V1", JSON.stringify(this.personalFinance));
     }
 
     // 1. Sync food expenses total to personalExpense "Makan"
-    const foodTotal = this.getFoodExpenseTotal(period);
+    const foodTotal = this.getFoodExpenseTotal(targetPeriod);
     const makanItem = real.personalExpense.find(e => e.syncWithFoodSheet || (e.name && e.name.toLowerCase() === "makan"));
     if (makanItem) {
       makanItem.syncWithFoodSheet = true;
@@ -1410,7 +1483,7 @@ class HMNetStore {
     if (gribigItem) {
       if (gribigItem.syncWithBilling === undefined) gribigItem.syncWithBilling = true;
       if (gribigItem.syncWithBilling) {
-        const fin = this.getFinancials(period);
+        const fin = this.getFinancials(targetPeriod);
         if (fin) {
           // REVISI USER: Nominal kotak merah adalah JUMLAH PIUTANG / NOMINAL PELANGGAN BELUM BAYAR (fin.totalUnpaid)
           gribigItem.amount = fin.totalUnpaid;
@@ -1422,9 +1495,10 @@ class HMNetStore {
   }
 
   resetRealisationToTemplate(period) {
-    this.personalFinance.realisations[period] = this.getRealisationTemplate(period);
+    const targetPeriod = period || this.getCurrentPeriod();
+    this.personalFinance.realisations[targetPeriod] = this.getRealisationTemplate(targetPeriod);
     this.savePersonalFinance();
-    return this.getRealisation(period);
+    return this.getRealisation(targetPeriod);
   }
 
   addFinancePeriod(period) {
@@ -1435,18 +1509,21 @@ class HMNetStore {
     return this.personalFinance.realisations[period];
   }
 
-  getFoodExpenses(period = "November 2026") {
-    const real = this.getRealisation(period);
+  getFoodExpenses(period = null) {
+    const real = this.getRealisation(period || this.getCurrentPeriod());
     return real.foodExpenses || [];
   }
 
-  updateFoodExpenseItem(period = "November 2026", index, amount, note = null) {
-    const real = this.getRealisation(period);
+  updateFoodExpenseItem(period = null, index, amount, note = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
+    const real = this.getRealisation(targetPeriod);
     if (real.foodExpenses && real.foodExpenses[index]) {
-      real.foodExpenses[index].amount = Math.max(0, Number(amount) || 0);
+      if (amount !== null && amount !== undefined) {
+        real.foodExpenses[index].amount = Math.max(0, Number(amount) || 0);
+      }
       if (note !== null) real.foodExpenses[index].note = note;
       
-      const totalFood = this.getFoodExpenseTotal(period);
+      const totalFood = this.getFoodExpenseTotal(targetPeriod);
       const makanItem = real.personalExpense.find(e => e.name.toLowerCase() === "makan" || e.syncWithFoodSheet);
       if (makanItem) {
         makanItem.amount = totalFood;
@@ -1455,8 +1532,9 @@ class HMNetStore {
     }
   }
 
-  getFoodExpenseTotal(period = "November 2026") {
-    const real = this.personalFinance.realisations[period];
+  getFoodExpenseTotal(period = null) {
+    const targetPeriod = period || this.getCurrentPeriod();
+    const real = this.personalFinance.realisations[targetPeriod];
     if (!real || !Array.isArray(real.foodExpenses)) return 0;
     return real.foodExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
   }
@@ -1523,14 +1601,14 @@ class HMNetStore {
     }
   }
 
-  getGribigBillingSummary(period = "November 2026") {
-    const fin = this.getFinancials(period);
+  getGribigBillingSummary(period = null) {
+    const fin = this.getFinancials(period || this.getCurrentPeriod());
     return {
       totalTarget: fin ? fin.totalTarget : 4995000,
-      totalPaid: fin ? fin.totalPaid : 2745000,
-      totalUnpaid: fin ? fin.totalUnpaid : 2250000,
-      paidCount: fin ? fin.paidCount : 26,
-      unpaidCount: fin ? fin.unpaidCount : 23
+      totalPaid: fin ? fin.totalPaid : 0,
+      totalUnpaid: fin ? fin.totalUnpaid : 4995000,
+      paidCount: fin ? fin.paidCount : 0,
+      unpaidCount: fin ? fin.unpaidCount : 49
     };
   }
 
@@ -1639,6 +1717,7 @@ class CloudSyncManager {
     this.supabase = null;
     this.isConnected = false;
     this.isSyncing = false;
+    this.hasInitialPullCompleted = false;
     this.lastSyncTime = null;
     this.syncDebounceTimer = null;
     this.channel = null;
@@ -1705,6 +1784,7 @@ class CloudSyncManager {
         console.info("Cloud data received. Timestamp:", data.updated_at);
         const changed = this.store.applyRemotePayload(remote);
         this.isConnected = true;
+        this.hasInitialPullCompleted = true;
         this.lastSyncTime = new Date();
         this.updateSyncUI("connected", "Cloud Sync: Realtime");
         if (changed && typeof window.refreshAllViews === 'function') {
@@ -1713,6 +1793,7 @@ class CloudSyncManager {
       } else {
         // Table exists but row is empty or uninitialized -> push our local data to cloud as initial seed!
         console.info("Cloud store is empty. Seeding local data to cloud...");
+        this.hasInitialPullCompleted = true;
         await this.pushToCloud(true);
       }
     } catch (e) {
@@ -1775,6 +1856,10 @@ class CloudSyncManager {
   }
 
   schedulePush() {
+    if (!this.hasInitialPullCompleted) {
+      console.info("Menunda push ke Cloud sampai pull awal selesai demi menjaga keamanan data.");
+      return;
+    }
     if (this.syncDebounceTimer) {
       clearTimeout(this.syncDebounceTimer);
     }
@@ -1785,6 +1870,7 @@ class CloudSyncManager {
 
   async pushToCloud(isInitialSeed = false) {
     if (!this.supabase) return;
+    if (!this.hasInitialPullCompleted && !isInitialSeed) return;
     try {
       const payload = {
         customers: this.store.customers,
